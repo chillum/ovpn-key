@@ -179,7 +179,7 @@ if options[:generate_zip]
 
   zip_file = File.join(File.expand_path(ZIP_DIR), "#{File.basename ovpn_file, '.ovpn'}.tblk.zip")
   FileUtils.rm_f(zip_file)
-  Zip::File.open(zip_file, Zip::File::CREATE) do |zip|
+  Zip::File.open(zip_file, create: true) do |zip|
     zip.get_output_stream(ovpn_file) {|f|
       f.write File.read(ovpn_file)
       f.write "cert #{options[:generate_zip]}.crt\nkey #{options[:generate_zip]}.key\n"

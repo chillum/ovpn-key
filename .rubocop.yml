@@ -9,5 +9,5 @@ Naming/MethodParameterName:
 Layout/LineLength:
   Max: 125
 AllCops:
-  TargetRubyVersion: 2.4
+  TargetRubyVersion: 3.0
   NewCops: enable
