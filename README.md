@@ -1,45 +1,70 @@
 ## ovpn-key: key management for OpenVPN [![Gem Version](https://badge.fury.io/rb/ovpn-key.svg)](http://badge.fury.io/rb/ovpn-key)
 
-This utility is designed as [easy-rsa](https://github.com/OpenVPN/easy-rsa) replacement suitable for one exact use case.
+This utility is designed as [easy-rsa](https://github.com/OpenVPN/easy-rsa) replacement.  
+Comes with ease of use and sane defaults.
 
-It's basically a wrapper around OpenSSL API to:
+It's a wrapper around OpenSSL API to:
 * create a self-signed CA
-* create client and server certificates and pack them to ZIP files along with the OpenVPN config
-* revoke the certificates
-* create a DH keyfile (note: discouraged to use in modern OpenVPN configurations)
+* create server certificates
+* create client certificates and optionally pack them to ZIP files along with the OpenVPN config
+* revoke the certificates when needed
 
-It supports encrypting `.key` files with a passphrase (there is an option to disable that).
-
-It can be used with a non-self signed CA, just place your `ca.key` and `ca.crt` in the keys directory and skip the `--ca` step.
-
-It can be used to manage a non-OpenVPN CA, in that case `--zip` and `--static` steps will be useless, but all others will work.
-
-OpenVPN static keys are supported partially, as they should be used for `tls-auth`/`tls-crypt` only.
-Please note that they are not encrypted regardless of `--nopass` option.
+It also can be used to manage a non-OpenVPN or non-self signed CA.
 
 ### Installation
 
-1. Get [Ruby](https://www.ruby-lang.org/en/documentation/installation/)
+1. Get [Ruby](https://www.ruby-lang.org/en/documentation/installation/) (3.0 or greater is supported)
 2. Run `gem install ovpn-key`
 
 ### Usage
 
-1. `ovpn-key --init`
-2. edit `ovpn-key.yml`
-3. `ovpn-key --ca [--dh]`
+1. `ovpn-key --init` to initialize current directory  
+  or `ovpn-key --init some/dir` to create the working directory
+2. edit the `ovpn-key.yml` (see [docs](#ca-variants-supported))
+3. `ovpn-key --ca`
 4. `ovpn-key --server --nopass`
-5. `ovpn-key --client somebody [--nopass]`
+5. `ovpn-key --client somebody --nopass`
 6. `ovpn-key --revoke somebody`
-7. `ovpn-key --static` (generates `ta.key`)
-8. add a file with `.ovpn` extension to the directory  
-   it should contain every setting except for `cert` and `key`
-9. `ovpn-key --zip somebody-else [--nopass]`
+
+### --server
+
+You can have multiple servers. You can omit the name and it will be just `server.crt`.
+
+### --nopass
+
+Don't encrypt `.key` files with a passphrase. It can be used with `--ca`, `--server`, `--client` or `--zip`.
+
+You'll want to have your CA key encrypted. If `ovpn-key` is run just from the trunk of the OpenVPN server, you'll likely want server's key unencrypted. Client keys are advised to be encrypted if used interactively. Use a different passphrase for different keys.
+
+### ZIP files
+
+Add client OpenVPN configuration with `.ovpn` extension to the directory.  
+There should be only one. It should contain every setting except for `cert` and `key`.
+
+Then you can use `ovpn-key --zip somebody` to generate a ZIP file
+that the end user can easily import in his VPN client without any modifications.
+
+The file will be named `somebody.tblk.zip` (if you specified `somebody` as name)
+and would be written in `zip_dir` (home directory by default).  
+It will contain:
+
+1. `ca.crt`
+2. user's VPN configuration
+3. user's certificate and key, latter being encrypted with a passphrase unless `--nopass` was used
+4. `ta.key` if it exists
+
+### Additional helpers
+
+* `ovpn-key --static` generates a static unencrypted key: `ta.key`, intended to be used
+   as `tls-crypt-v2`/`tls-crypt`/`tls-auth` pre-shared secret.
+* `ovpn-key --dh` generates a `dh.pem` file.
+   Its' usage is discouraged to use in modern OpenVPN configurations in favor of ECDH.
 
 ### Configuration
 
 It's just a single simple YAML file named [`ovpn-key.yml`](https://github.com/chillum/ovpn-key/blob/master/defaults/ovpn-key.yml).
 
-ovpn-key also processes `~/.ovpn-key.yml` file, for now it has only one possible setting:
+ovpn-key also processes `~/.ovpn-key.yml` file, it has only one possible setting:
 ```yaml
 cd: ~/some/path
 ```
@@ -48,14 +73,14 @@ This setting is used as a default directory if:
 1. current directory does not have `ovpn-key.yml`
 2. `--init` is not specified
 
-If you specify the default directory, you don't need to travel to it every time you want to launch `ovpn-key`, i.e. you can use it from your home directory or any other, as long as requirements above are met.
+If you specify the default directory, you don't need to travel to it every time you want to launch `ovpn-key`, i.e. you can sign and revoke certs without traveling to the directory with certs.
 
 ### CA variants supported
 
 We still support the old RSA mode, but it's not recommended to use in new configurations,
 NIST curves are recommended if you're starting afresh at the moment, unless you have a very legacy deployment.
 
-1. OpenVPN 2.4+ support NIST curves
+1. OpenVPN 2.4+ supports NIST curves
 2. RHEL 8+ supports NIST curves
 3. Ubuntu 20+ supports NIST curves
 
@@ -84,21 +109,21 @@ digest:   SHA256
 #### ed25519, least compatible
 ```yaml
 key_type: ed25519
-#digest:   not used
+#digest:  not used
 ```
 
 #### RSA 3K, a compromise if you still require RSA
 ```yaml
 #key_type: # commented out
-digest:   SHA256
 key_size: 3072
+digest:   SHA256
 ```
 
 #### RSA 4K, the slowest
 ```yaml
 #key_type: # commented out
-digest:   SHA384
 key_size: 4096
+digest:   SHA384
 ```
 
 Note: your configuration might still use the 2K RSA, this will work, but we recommend to phase out those deployments,
@@ -109,3 +134,7 @@ as they're currently under NIST baseline.
 You can start your CA as RSA and generate newer keys in ECC.
 
 Uncomment the `key_type` before you need the ECC key and that's it.
+
+### Usage with a non-self-signed CA
+
+Place your `ca.key` and `ca.crt` in the keys directory and skip the `--ca` step.
