@@ -1,8 +1,9 @@
 zip_dir:  '~'
 openvpn:  openvpn
 encrypt:  AES256
-digest:   SHA256
-key_size: 3072
+key_type: secp384r1  # comment this out if you want to use RSA keys
+digest:   SHA384     # change this to 256 if using sub-4k RSA keys or P-256
+key_size: 3072       # RSA and DH keys only
 expire: # days
   ca:     3650
   crl:    3650

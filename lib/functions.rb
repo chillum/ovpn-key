@@ -28,12 +28,12 @@ end
 
 def unencrypt_ca_key(pass = '')
   begin
-    OpenSSL::PKey::RSA.new File.read('ca.key'), pass
-  rescue OpenSSL::PKey::RSAError
+    OpenSSL::PKey.read File.read('ca.key'), pass
+  rescue OpenSSL::PKey::PKeyError
     # this means pass is wrong, so ask for it
-    OpenSSL::PKey::RSA.new File.read('ca.key'), ask_password('ca')
+    OpenSSL::PKey.read File.read('ca.key'), ask_password('ca')
   end
-rescue OpenSSL::PKey::RSAError
+rescue OpenSSL::PKey::PKeyError
   retry
 end
 
@@ -43,28 +43,34 @@ def gen_and_sign(type, certname, password)
 end
 
 def gen_key(certname, password)
-  key = OpenSSL::PKey::RSA.new(KEY_SIZE)
+  key = if KEY_TYPE&.casecmp? 'ed25519'
+          OpenSSL::PKey.generate_key(KEY_TYPE)
+        elsif KEY_TYPE
+          OpenSSL::PKey::EC.generate(KEY_TYPE)
+        else
+          OpenSSL::PKey::RSA.new(KEY_SIZE)
+        end
   File.write("#{certname}.key",
-             password ? key.to_pem(OpenSSL::Cipher.new(ENCRYPT), password) : key)
+             password ? key.private_to_pem(OpenSSL::Cipher.new(ENCRYPT), password) : key.private_to_pem)
 end
 
 # type is one of: 'ca', 'server', 'client'
 def sign_key(type, cn, password)
   certname = type == 'ca' ? 'ca' : cn
-  key = OpenSSL::PKey::RSA.new File.read("#{certname}.key"), password
+  key = OpenSSL::PKey.read File.read("#{certname}.key"), password
   serial = new_serial
-  cert = gen_cert(type, cn, key.public_key, serial)
+  cert = gen_cert(type, cn, key, serial)
 
   ca_key = type == 'ca' ? key : unencrypt_ca_key
-  cert.sign ca_key, OpenSSL::Digest.new(DIGEST)
+  cert.sign ca_key, digest
 
   File.write(SERIAL_FILE, serial)
   File.write("#{certname}.crt", cert.to_pem)
 end
 
-def gen_cert(type, cn, pubkey, serial)
+def gen_cert(type, cn, key, serial)
   cert = basic_cert(type, cn)
-  cert.public_key = pubkey
+  cert.public_key = key
   cert.serial = serial
 
   customize_cert(type, cert)
@@ -93,7 +99,7 @@ def customize_cert(type, cert)
   # rubocop:enable Metrics/MethodLength
 
   ef = OpenSSL::X509::ExtensionFactory.new nil, cert
-  ef.issuer_certificate = cert
+  ef.issuer_certificate = type == 'ca' ? cert : OpenSSL::X509::Certificate.new(File.read('ca.crt'))
 
   cert.add_extension ef.create_extension('subjectKeyIdentifier', 'hash')
   cert.add_extension ef.create_extension('authorityKeyIdentifier', 'keyid,issuer:always')
@@ -139,8 +145,14 @@ def update_crl(crl, ca_pass)
   ca_key = unencrypt_ca_key(ca_pass)
   crl.last_update = Time.now
   crl.next_update = time_after_days(EXPIRE['crl'])
-  crl.sign(ca_key, OpenSSL::Digest.new(DIGEST))
+  crl.sign(ca_key, digest)
   File.write(CRL_FILE, crl.to_pem)
+end
+
+def digest
+  return unless DIGEST
+
+  OpenSSL::Digest.new(DIGEST)
 end
 
 def new_serial
