@@ -1,8 +1,8 @@
 zip_dir:  '~'
 openvpn:  openvpn
-encrypt:  AES128
+encrypt:  AES256
 digest:   SHA256
-key_size: 2048
+key_size: 3072
 expire: # days
   ca:     3650
   crl:    3650

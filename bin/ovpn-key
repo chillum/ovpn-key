@@ -91,9 +91,9 @@ rescue Errno::ENOENT
 end
 ZIP_DIR  = settings['zip_dir']  || '~'
 OPENVPN  = settings['openvpn']  || 'openvpn'
-ENCRYPT  = settings['encrypt']  || 'aes128'
-DIGEST   = settings['digest']   || 'sha256'
-KEY_SIZE = settings['key_size'] || 2048
+ENCRYPT  = settings['encrypt']  || 'AES256'
+DIGEST   = settings['digest']   || 'SHA256'
+KEY_SIZE = settings['key_size'] || 3072
 CN_CA    = settings['ca_name']  || 'Certification Authority'
 
 unless settings['ca_days'].nil?
