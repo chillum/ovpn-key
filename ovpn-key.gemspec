@@ -6,8 +6,18 @@ require_relative 'lib/version'
 Gem::Specification.new do |s|
   s.name         = 'ovpn-key'
   s.version      = VERSION
-  s.summary      = 'Key management utility for OpenVPN'
-  s.description  = 'Generates and revokes certificates, also packs them to ZIP files with OpenVPN configuration'
+  s.summary      = 'An easy-to-use PKI tool with secure defaults and automatic key encryption'
+  s.description = <<~DESC
+    ovpn-key is a modern, easy-to-use alternative to Easy-RSA for managing
+    OpenVPN PKI.
+
+    It provides sensible security defaults and streamlined workflows for
+    creating certificate authorities, issuing and revoking certificates,
+    and managing keys and certificates.
+
+    Unlike tools that shell out to the openssl command-line utility,
+    ovpn-key uses the OpenSSL API directly through Ruby bindings.
+  DESC
   s.homepage     = 'https://github.com/chillum/ovpn-key'
   s.license      = 'Apache-2.0'
   s.author       = 'Vasily Korytov'

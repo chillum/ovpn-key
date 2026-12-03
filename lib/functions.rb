@@ -164,6 +164,6 @@ end
 def create_dir(name)
   return if Dir.exist? name
 
-  Dir.mkdir name
+  FileUtils.mkdir_p name
   puts "Created directory: #{name}"
 end
