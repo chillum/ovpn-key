@@ -15,9 +15,8 @@ CRL_FILE = 'crl.pem'
 SERIAL_FILE = 'serial'
 
 options = {}
-# rubocop:disable Metrics/BlockLength
+# rubocop:disable-next Metrics/BlockLength
 OptionParser.new do |opts|
-  # rubocop:enable Metrics/BlockLength
   opts.banner = "Usage: #{File.basename $PROGRAM_NAME} <options> [--nopass]"
   opts.on('--init [directory]', 'Init a CA directory (defaults to current)') do |v|
     options[:init] = v || '.'
@@ -82,6 +81,34 @@ elsif !File.exist? APP_CONF
     # no configuration file in home directory is not an error
   end
   Dir.chdir File.expand_path(rc['cd']) if rc && rc['cd']
+end
+
+lock_file = File.join(Dir.tmpdir, "ovpn-key-#{Digest::SHA256.hexdigest(Dir.pwd)}.lock")
+# rubocop:disable-next Style/FileOpen
+lock = File.open(lock_file, File::RDWR | File::CREAT, 0o644)
+
+# Exit if lock not acquired in 1 minute.
+# The longest process is `--dh` generation, it takes 46s on my laptop.
+deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 60
+waiting = false
+
+until lock.flock(File::LOCK_EX | File::LOCK_NB)
+  unless waiting
+    puts "Waiting for lock: #{lock_file}"
+    waiting = true
+  end
+
+  if Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
+    raise "Timeout waiting for lock: #{lock_file}"
+  end
+
+  sleep 0.5
+end
+
+at_exit {lock&.close}
+
+%w[HUP TERM].each do |signal|
+  Signal.trap(signal) { exit }
 end
 
 begin

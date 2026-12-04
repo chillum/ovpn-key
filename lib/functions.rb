@@ -92,12 +92,8 @@ def time_after_days(days)
   Time.now + (days * 86_400) # days to seconds
 end
 
-# rubocop:disable Metrics/MethodLength
-# rubocop:disable Metrics/AbcSize
+# rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
 def customize_cert(type, cert)
-  # rubocop:enable Metrics/AbcSize
-  # rubocop:enable Metrics/MethodLength
-
   ef = OpenSSL::X509::ExtensionFactory.new nil, cert
   ef.issuer_certificate = type == 'ca' ? cert : OpenSSL::X509::Certificate.new(File.read('ca.crt'))
 
@@ -118,9 +114,8 @@ def customize_cert(type, cert)
   cert
 end
 
-# rubocop:disable Metrics/AbcSize
+# rubocop:disable-next Metrics/AbcSize
 def revoke(certname)
-  # rubocop:enable Metrics/AbcSize
   crl = OpenSSL::X509::CRL.new(File.read(CRL_FILE))
   cert = OpenSSL::X509::Certificate.new(File.read("#{certname}.crt"))
   revoke = OpenSSL::X509::Revoked.new.tap {|rev|
