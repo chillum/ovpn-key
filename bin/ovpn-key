@@ -180,7 +180,7 @@ if options[:generate_ca]
 end
 if options[:generate_dh]
   File.open('dh.pem', 'w') do |f|
-    warn 'Generating dh.pem. This will take a while'
+    $stderr.print 'Generating dh.pem. This will take a while'
     f.write OpenSSL::PKey::DH.new(KEY_SIZE)
     warn '. Done'
   end
