@@ -16,6 +16,20 @@ It also can be used to manage a non-OpenVPN or non-self signed CA.
 1. Get [Ruby](https://www.ruby-lang.org/en/documentation/installation/) (3.0 or greater is supported)
 2. Run `gem install ovpn-key`
 
+### Working directory structure
+
+There's a flat directory with configuration, generated keys and metadata:
+* `ovpn-key.yml`: [configuration](https://github.com/chillum/ovpn-key/blob/master/defaults/ovpn-key.yml)
+* `serial`: incremental counter
+* `crl.pem`: certificate revocation list, `crl-verify` in OpenVPN's config
+* `ca.crt`: public key for the CA
+* `ca.key`: private key for the CA
+
+When a certificate named `server` is created, `server.crt` and `server.key` are created.  
+The private key is encrypted unless `--nopass` is used.  
+When a certificate is revoked, it's `.crt` and `.key` files are automatically removed.  
+Generating a certificate with existing name will fail, no harm will be done.
+
 ### Usage
 
 1. `ovpn-key --init` to initialize current directory  
@@ -131,4 +145,4 @@ as they're currently under NIST baseline.
 
 ### Usage with a non-self-signed CA
 
-Place your `ca.key` and `ca.crt` in the keys directory and skip the `--ca` step.
+Place your `ca.key` and `ca.crt` in the working directory and skip the `--ca` step.
