@@ -42,7 +42,8 @@ Generating a certificate with existing name will fail, no harm will be done.
 
 ### --server
 
-You can have multiple servers. You can omit the name and it will be just `server.crt`.
+You can have multiple servers with `--server name`.  
+You can omit the name (`--server`) and it will be just `server.crt`.  
 
 ### --nopass
 
