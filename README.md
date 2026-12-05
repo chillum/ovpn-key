@@ -56,7 +56,7 @@ It will contain:
 ### Additional helpers
 
 * `ovpn-key --static` generates a static unencrypted key: `ta.key`, intended to be used
-   as `tls-crypt-v2`/`tls-crypt`/`tls-auth` pre-shared secret.
+   as `tls-crypt`/`tls-auth` pre-shared secret.
 * `ovpn-key --dh` generates a `dh.pem` file.
    Its' usage is discouraged to use in modern OpenVPN configurations in favor of ECDH.
 
