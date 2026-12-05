@@ -100,23 +100,11 @@ key_type: secp521r1
 digest:   SHA512
 ```
 
-#### NIST P-256, the fastest
-```yaml
-key_type: secp256r1
-digest:   SHA256
-```
-
-#### ed25519, least compatible
-```yaml
-key_type: ed25519
-#digest:  not used
-```
-
 #### RSA 3K, a compromise if you still require RSA
 ```yaml
 #key_type: # commented out
 key_size: 3072
-digest:   SHA256
+digest:   SHA384
 ```
 
 #### RSA 4K, the slowest
@@ -126,8 +114,14 @@ key_size: 4096
 digest:   SHA384
 ```
 
-Note: your configuration might still use the 2K RSA, this will work, but we recommend to phase out those deployments,
+### Configurations to avoid
+
+1. You might have an old configuration that still uses the `2K RSA`, this will work, but we recommend to phase out those deployments,
 as they're currently under NIST baseline.
+
+2. `ed25519` and `secp256r1` can be used as a `key_type`, but also not recommended (don't satisfy CNSA 1.0 baseline).
+
+3. `SHA256` is under CNSA 1.0 baseline, so also not adviced.
 
 ### Mixed mode
 
