@@ -121,7 +121,7 @@ as they're currently under NIST baseline.
 
 2. `ed25519` and `secp256r1` can be used as a `key_type`, but also not recommended (don't satisfy CNSA 1.0 baseline).
 
-3. `SHA256` is under CNSA 1.0 baseline, so also not adviced.
+3. `SHA256` and `AES128` are under CNSA 1.0 baseline, so also not adviced.
 
 ### Mixed mode
 
