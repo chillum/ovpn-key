@@ -122,7 +122,7 @@ CN_CA    = settings['ca_name']  || 'Certification Authority'
 ENCRYPT  = settings['encrypt']  || 'AES256'
 KEY_SIZE = settings['key_size'] || 3072
 KEY_TYPE = settings['key_type'] # if that's not set, we assume a legacy install with RSA
-DIGEST   = unless KEY_TYPE&.casecmp? 'ed25519'
+DIGEST   = unless internal_digest?
              settings['digest'] || 'SHA384'
            end
 

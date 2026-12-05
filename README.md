@@ -114,6 +114,12 @@ key_size: 4096
 digest:   SHA384
 ```
 
+#### ML-DSA-87, post-quantum safe
+```yaml
+key_type: ML-DSA-87
+#digest:  not used
+```
+
 ### Configurations to avoid
 
 1. You might have an old configuration that still uses the `2K RSA`, this will work, but we recommend to phase out those deployments,

@@ -43,7 +43,7 @@ def gen_and_sign(type, certname, password)
 end
 
 def gen_key(certname, password)
-  key = if KEY_TYPE&.casecmp? 'ed25519'
+  key = if internal_digest?
           OpenSSL::PKey.generate_key(KEY_TYPE)
         elsif KEY_TYPE
           OpenSSL::PKey::EC.generate(KEY_TYPE)
@@ -165,4 +165,8 @@ def create_dir(name)
 
   FileUtils.mkdir_p name
   warn "Created directory: #{name}"
+end
+
+def internal_digest?
+  KEY_TYPE&.casecmp?('ed25519') || KEY_TYPE&.casecmp?('ml-dsa-87')
 end
