@@ -129,12 +129,6 @@ as they're currently under NIST baseline.
 
 3. `SHA256` and `AES128` are under CNSA 1.0 baseline, so also not adviced.
 
-### Mixed mode
-
-You can start your CA as RSA and generate newer keys in ECC.
-
-Uncomment the `key_type` before you need the ECC key and that's it.
-
 ### Usage with a non-self-signed CA
 
 Place your `ca.key` and `ca.crt` in the keys directory and skip the `--ca` step.
