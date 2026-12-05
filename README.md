@@ -56,7 +56,7 @@ You'll want to have your CA key encrypted. If `ovpn-key` is run just from the tr
 Add client OpenVPN configuration with `.ovpn` extension to the directory.  
 There should be only one. It should contain every setting except for `cert` and `key`.
 
-Then you can use `ovpn-key --zip somebody` to generate a ZIP file
+Then you can use `ovpn-key --zip somebody` to generate a client certificate and pack it to ZIP file
 that the end user can easily import in his VPN client without any modifications.
 
 The file will be named `somebody.tblk.zip` (if you specified `somebody` as name)
