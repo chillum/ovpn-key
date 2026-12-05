@@ -118,10 +118,14 @@ def customize_cert(type, cert)
   cert
 end
 
-# rubocop:disable-next Metrics/AbcSize
+# rubocop:disable-next Metrics/AbcSize,Metrics/MethodLength
 def revoke(certname)
   crl = OpenSSL::X509::CRL.new(File.read(CRL_FILE))
-  cert = OpenSSL::X509::Certificate.new(File.read("#{certname}.crt"))
+  begin
+    cert = OpenSSL::X509::Certificate.new(File.read("#{certname}.crt"))
+  rescue Errno::ENOENT
+    abort "#{certname}.crt doesn't exist"
+  end
   revoke = OpenSSL::X509::Revoked.new.tap {|rev|
     rev.serial = cert.serial
     rev.time = Time.now
@@ -129,7 +133,13 @@ def revoke(certname)
   crl.next_update = time_after_days(EXPIRE['crl'])
   crl.add_revoked(revoke)
   update_crl(crl, '')
-  %w[crt key].each {|ext| File.delete "#{certname}.#{ext}" }
+  %w[crt key].each {|ext|
+    begin
+      File.delete "#{certname}.#{ext}"
+    rescue Errno::ENOENT
+      next
+    end
+  }
 end
 
 def gen_crl(ca_pass)
