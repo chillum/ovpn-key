@@ -27,7 +27,7 @@ There's a flat directory with configuration, generated keys and metadata:
 
 When a certificate named `server` is created, `server.crt` and `server.key` are created.  
 The private key is encrypted unless `--nopass` is used.  
-When a certificate is revoked, it's `.crt` and `.key` files are automatically removed.  
+When a certificate is revoked, its `.crt` and `.key` files are automatically removed.  
 Generating a certificate with existing name will fail, no harm will be done.
 
 ### Usage
@@ -72,7 +72,7 @@ It will contain:
 * `ovpn-key --static` generates a static unencrypted key: `ta.key`, intended to be used
    as `tls-crypt`/`tls-auth` pre-shared secret.
 * `ovpn-key --dh` generates a `dh.pem` file.
-   Its' usage is discouraged to use in modern OpenVPN configurations in favor of ECDH.
+   Its usage is discouraged in modern OpenVPN configurations in favor of ECDH.
 
 ### Configuration
 
@@ -141,7 +141,7 @@ as they're currently under NIST baseline.
 
 2. `ed25519` and `secp256r1` can be used as a `key_type`, but also not recommended (don't satisfy CNSA 1.0 baseline).
 
-3. `SHA256` and `AES128` are under CNSA 1.0 baseline, so also not adviced.
+3. `SHA256` and `AES128` are under CNSA 1.0 baseline, so also not advised.
 
 ### Usage with a non-self-signed CA
 
