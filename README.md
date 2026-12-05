@@ -3,7 +3,7 @@
 This utility is designed as [easy-rsa](https://github.com/OpenVPN/easy-rsa) replacement.  
 Comes with ease of use and sane defaults.
 
-It's a wrapper around OpenSSL API to:
+It uses the OpenSSL API to:
 * create a self-signed CA
 * create server certificates
 * create client certificates and optionally pack them to ZIP files along with the OpenVPN config
@@ -17,6 +17,11 @@ It also can be used to manage a non-OpenVPN or non-self signed CA.
 2. Run `gem install ovpn-key`
 
 ### Working directory structure
+
+The working directory contains everything needed to manage the CA and its certificates. Keep it backed up.
+
+Important: `ca.key` is the CA's private key. Protect it carefully and never distribute it to VPN clients.
+Losing it means you can no longer issue certificates or generate updated CRLs for this CA.
 
 There's a flat directory with configuration, generated keys and metadata:
 * `ovpn-key.yml`: [configuration](https://github.com/chillum/ovpn-key/blob/master/defaults/ovpn-key.yml)
@@ -35,10 +40,40 @@ Generating a certificate with existing name will fail, no harm will be done.
 1. `ovpn-key --init` to initialize current directory  
   or `ovpn-key --init some/dir` to create the working directory
 2. edit the `ovpn-key.yml` (see [docs](#ca-variants-supported))
-3. `ovpn-key --ca`
-4. `ovpn-key --server --nopass`
-5. `ovpn-key --client somebody --nopass`
-6. `ovpn-key --revoke somebody`
+3. create the CA (once)  
+  `ovpn-key --ca`
+4. generate and sign a server certificate (once per server)  
+  `ovpn-key --server --nopass`
+5. generate and sign client certificates whenever needed  
+  `ovpn-key --client alice`  
+  `ovpn-key --client bob`
+6. revoke a client certificate  
+  `ovpn-key --revoke alice`
+
+### Switching from Easy-RSA
+
+To import an existing CA instead of creating a new one, place the following files in the working directory:
+
+* `ca.crt`: CA certificate
+* `ca.key`: CA private key
+* `crl.pem`: if the existing CA has revoked certificates, preserve its CRL.
+  Starting with a new CRL would lose the existing revocation information.
+
+Skip the `--ca` step.
+
+#### Certificate serial numbers
+
+If the existing CA uses sequential integer serial numbers, initialize the `serial` file with the serial number of the latest issued certificate. For example, if the latest certificate has serial number `2`, run `echo -n 2 > serial`
+
+If the existing CA uses random or non-sequential serial numbers (or serial numbers that cannot be represented as integers),
+you can omit this step. `ovpn-key` will initialize the counter and start issuing certificates from `1`.
+
+#### Revoking pre-existing certificates
+
+Existing certificates remain valid and can continue to be used.
+
+To revoke an existing certificate using `ovpn-key --revoke`, its `.crt` file must also be present in the working directory.
+For example, to revoke `alice`, place `alice.crt` there.
 
 ### --server
 
@@ -51,15 +86,26 @@ Don't encrypt `.key` files with a passphrase. It can be used with `--ca`, `--ser
 
 You'll want to have your CA key encrypted. If `ovpn-key` is run just from the trunk of the OpenVPN server, you'll likely want server's key unencrypted. Client keys are advised to be encrypted if used interactively. Use a different passphrase for different keys.
 
-### ZIP files
+### --revoke
+
+This revokes the certificate, updates `crl.pem` and removes the corresponding `.crt` and `.key` files.
+
+Make sure the updated `crl.pem` is available to the OpenVPN server and that its configuration includes  
+`crl-verify crl.pem`
+
+OpenVPN uses the CRL to reject revoked certificates during authentication.
+Revoking a certificate does not necessarily terminate an already established VPN connection.
+
+### --zip
 
 Add client OpenVPN configuration with `.ovpn` extension to the directory.  
 There should be only one. It should contain every setting except for `cert` and `key`.
 
-Then you can use `ovpn-key --zip somebody` to generate a client certificate and pack it to ZIP file
+Then you can use `ovpn-key --zip charlie` to generate a client certificate and pack it to ZIP file
 that the end user can easily import in his VPN client without any modifications.
+It does not package an existing certificate.
 
-The file will be named `somebody.tblk.zip` (if you specified `somebody` as name)
+The file will be named `charlie.tblk.zip` (if you specified `charlie` as name)
 and would be written in `zip_dir` (home directory by default).  
 It will contain:
 
@@ -143,7 +189,3 @@ as they're currently under NIST baseline.
 2. `ed25519` and `secp256r1` can be used as a `key_type`, but also not recommended (don't satisfy CNSA 1.0 baseline).
 
 3. `SHA256` and `AES128` are under CNSA 1.0 baseline, so also not advised.
-
-### Usage with a non-self-signed CA
-
-Place your `ca.key` and `ca.crt` in the working directory and skip the `--ca` step.
