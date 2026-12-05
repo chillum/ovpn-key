@@ -99,13 +99,17 @@ def customize_cert(type, cert)
 
   cert.add_extension ef.create_extension('subjectKeyIdentifier', 'hash')
   cert.add_extension ef.create_extension('authorityKeyIdentifier', 'keyid,issuer:always')
-  cert.add_extension ef.create_extension('basicConstraints', type == 'ca' ? 'CA:true' : 'CA:false')
+  cert.add_extension ef.create_extension('basicConstraints', type == 'ca' ? 'critical,CA:true' : 'CA:false')
 
   case type
   when 'ca'
     cert.add_extension ef.create_extension('keyUsage', 'cRLSign,keyCertSign')
   when 'server'
-    cert.add_extension ef.create_extension('keyUsage', 'keyEncipherment,digitalSignature')
+    cert.add_extension ef.create_extension('keyUsage', if KEY_TYPE
+                                                         'digitalSignature'
+                                                       else
+                                                         'keyEncipherment,digitalSignature'
+                                                       end)
     cert.add_extension ef.create_extension('extendedKeyUsage', 'serverAuth')
   when 'client'
     cert.add_extension ef.create_extension('keyUsage', 'digitalSignature')
@@ -153,7 +157,7 @@ end
 def new_serial
   File.read(SERIAL_FILE).to_i + 1
 rescue Errno::ENOENT
-  0
+  1
 end
 
 def create_dir(name)
