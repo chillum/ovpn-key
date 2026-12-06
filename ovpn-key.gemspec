@@ -23,7 +23,7 @@ Gem::Specification.new do |s|
   s.author       = 'Vasily Korytov'
   s.email        = 'v.korytov@outlook.com'
   s.metadata     = { 'rubygems_mfa_required' => 'true' }
-  s.files        = FileList[%w[NOTICE README.md lib/version.rb lib/functions.rb defaults/*]]
+  s.files        = FileList[%w[NOTICE *.md lib/version.rb lib/functions.rb defaults/*]]
   s.executables << 'ovpn-key'
   s.add_dependency 'rubyzip', '~> 3.0'
   s.required_ruby_version = '>= 3.0'
