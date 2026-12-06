@@ -48,6 +48,7 @@ begin
     end
     opts.on('--revoke [name]', "Revoke a certificate (using #{CRL_FILE}) and delete it") do |v|
       abort 'Please specify what certificate to revoke' unless v
+      abort "ERROR: cannot revoke ca.crt, it's the root cert" if v == 'ca'
       options[:revoke] = v
     end
     opts.on('--nopass', "Don't protect .key files with a password") do |v|
