@@ -24,7 +24,7 @@ Important: `ca.key` is the CA's private key. Protect it carefully and never dist
 Losing it means you can no longer issue certificates or generate updated CRLs for this CA.
 
 There's a flat directory with configuration, generated keys and metadata:
-* `ovpn-key.yml`: [configuration](https://github.com/chillum/ovpn-key/blob/master/defaults/ovpn-key.yml)
+* `ovpn-key.yml`: [configuration](defaults/ovpn-key.yml)
 * `serial`: incremental counter
 * `crl.pem`: certificate revocation list, `crl-verify` in OpenVPN's config
 * `ca.crt`: public key for the CA
@@ -123,7 +123,7 @@ It will contain:
 
 ### Configuration
 
-It's just a single simple YAML file named [`ovpn-key.yml`](https://github.com/chillum/ovpn-key/blob/master/defaults/ovpn-key.yml).
+It's just a single simple YAML file named [`ovpn-key.yml`](defaults/ovpn-key.yml).
 
 ovpn-key also processes `~/.ovpn-key.yml` file, it has only one possible setting:
 ```yaml
