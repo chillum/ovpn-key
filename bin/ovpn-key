@@ -185,6 +185,27 @@ if File.exist? 'openssl.ini'
   warn 'WARNING: openssl.ini file is not used anymore. you can remove it'
 end
 
+phase_out = nil
+unless ENCRYPT.casecmp? 'AES256'
+  warn "WARNING: your CA uses #{ENCRYPT}, not AES256"
+  phase_out = true
+end
+unless DIGEST&.match?(/\Asha(384|512)\z/i)
+  warn "WARNING: your CA uses #{DIGEST}; SHA384 or SHA512 are recommended instead"
+  phase_out = true
+end
+if KEY_TYPE && !KEY_TYPE&.match?(/\A(secp(384|521)r1|ML-DSA-87)\z/i)
+  warn "WARNING: your CA uses #{KEY_TYPE}, we recommend using secp384r1, secp521r1, ML-DSA-87 or RSA"
+  phase_out = true
+end
+if KEY_SIZE < 3072
+  warn "WARNING: your CA uses #{KEY_SIZE}-bit keys, 3072 is a recommended minimum"
+  phase_out = true
+end
+if phase_out
+  warn "WARNING: it's recommended to phase out this deployment and start afresh with better security"
+end
+
 if options[:generate_ca]
   ca_pass = passphrase(options[:no_password], 'ca')
   begin
