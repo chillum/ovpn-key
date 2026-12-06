@@ -198,7 +198,7 @@ if KEY_TYPE && !KEY_TYPE&.match?(/\A(secp(384|521)r1|ML-DSA-87)\z/i)
   warn "WARNING: your CA uses #{KEY_TYPE}, we recommend using secp384r1, secp521r1, ML-DSA-87 or RSA"
   phase_out = true
 end
-if KEY_SIZE < 3072
+if !KEY_TYPE && KEY_SIZE < 3072
   warn "WARNING: your CA uses #{KEY_SIZE}-bit keys, 3072 is a recommended minimum"
   phase_out = true
 end
