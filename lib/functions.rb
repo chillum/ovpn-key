@@ -19,6 +19,21 @@ def exe(cmd)
   system(cmd) || abort("error executing: #{cmd}")
 end
 
+def passphrase(no_pass, cert_name)
+  return if no_pass
+
+  begin
+    passphrase = ask_password(cert_name)
+  rescue Interrupt, SystemExit
+    abort_on_interrupted
+  end
+  passphrase
+end
+
+def abort_on_interrupted
+  abort "\nInterrupted, aborting!"
+end
+
 def ask_password(name)
   password = ''
   loop do
@@ -44,6 +59,9 @@ end
 def gen_and_sign(type, certname, password)
   gen_key(certname, password)
   sign_key(type, certname, password)
+rescue Interrupt, SystemExit
+  cleanup certname # clean up the key if it wasn't signed due to user's interrupt
+  abort_on_interrupted
 end
 
 def gen_key(certname, password)
@@ -137,6 +155,10 @@ def revoke(certname)
   crl.next_update = time_after_days(EXPIRE['crl'])
   crl.add_revoked(revoke)
   update_crl(crl, '')
+  cleanup certname
+end
+
+def cleanup(certname)
   %w[crt key].each {|ext|
     begin
       File.delete "#{certname}.#{ext}"

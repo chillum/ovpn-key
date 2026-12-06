@@ -186,10 +186,15 @@ if File.exist? 'openssl.ini'
 end
 
 if options[:generate_ca]
-  ca_pass = options[:no_password] ? nil : ask_password('ca')
-  gen_key('ca', ca_pass)
-  sign_key('ca', CN_CA, ca_pass)
-  gen_crl(ca_pass)
+  ca_pass = passphrase(options[:no_password], 'ca')
+  begin
+    gen_key('ca', ca_pass)
+    sign_key('ca', CN_CA, ca_pass)
+    gen_crl(ca_pass)
+  rescue Interrupt, SystemExit
+    cleanup 'ca' # delete the CA it it's not complete
+    abort_on_interrupted
+  end
 end
 if options[:generate_dh]
   File.open('dh.pem', 'w') do |f|
@@ -202,10 +207,12 @@ if options[:generate_static]
   exe "#{OPENVPN} --genkey --secret ta.key"
 end
 if options[:generate_server]
-  gen_and_sign('server', options[:generate_server], options[:no_password] ? nil : ask_password(options[:generate_server]))
+  passphrase = passphrase(options[:no_password], options[:generate_server])
+  gen_and_sign('server', options[:generate_server], passphrase)
 end
 if options[:generate_client]
-  gen_and_sign('client', options[:generate_client], options[:no_password] ? nil : ask_password(options[:generate_client]))
+  passphrase = passphrase(options[:no_password], options[:generate_client])
+  gen_and_sign('client', options[:generate_client], passphrase)
 end
 if options[:generate_zip]
   ovpn_files = Dir['*.ovpn']
@@ -218,7 +225,8 @@ if options[:generate_zip]
     abort 'More than one .ovpn files in current directory, aborting'
   end
 
-  gen_and_sign('client', options[:generate_zip], options[:no_password] ? nil : ask_password(options[:generate_zip]))
+  passphrase = passphrase(options[:no_password], options[:generate_zip])
+  gen_and_sign('client', options[:generate_zip], passphrase)
 
   zip_file = File.join(File.expand_path(ZIP_DIR), "#{File.basename ovpn_file, '.ovpn'}.tblk.zip")
   FileUtils.rm_f(zip_file)
