@@ -9,7 +9,7 @@ expire: # days
   server: 3650
   client: 3650
 
-ca_name:  Certification Authority
+ca_name: Certification Authority
 x509:
   C:  US
   ST: CA
