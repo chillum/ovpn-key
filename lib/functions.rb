@@ -11,6 +11,12 @@ def check_client(name)
   check_crt(name)
 end
 
+def check_ca
+  return if File.exist?('ca.crt') && File.exist?('ca.key')
+
+  abort "ERROR: no `ca.crt` or `ca.key`. Run `#{File.basename $PROGRAM_NAME} --ca` first."
+end
+
 def usage(error)
   abort "ERROR: #{error}\nSee `#{File.basename $PROGRAM_NAME} -h` for usage"
 end

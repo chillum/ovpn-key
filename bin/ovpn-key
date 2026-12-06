@@ -230,14 +230,17 @@ if options[:generate_static]
   exe "#{OPENVPN} --genkey --secret ta.key"
 end
 if options[:generate_server]
+  check_ca
   passphrase = passphrase(options[:no_password], options[:generate_server])
   gen_and_sign('server', options[:generate_server], passphrase)
 end
 if options[:generate_client]
+  check_ca
   passphrase = passphrase(options[:no_password], options[:generate_client])
   gen_and_sign('client', options[:generate_client], passphrase)
 end
 if options[:generate_zip]
+  check_ca
   ovpn_files = Dir['*.ovpn']
   case ovpn_files.length
   when 1
@@ -265,5 +268,6 @@ if options[:generate_zip]
   end
 end
 if options[:revoke]
+  check_ca
   revoke(options[:revoke])
 end
