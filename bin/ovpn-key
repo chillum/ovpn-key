@@ -16,53 +16,57 @@ SERIAL_FILE = 'serial'
 
 options = {}
 # rubocop:disable-next Metrics/BlockLength
-OptionParser.new do |opts|
-  opts.banner = "Usage: #{File.basename $PROGRAM_NAME} <options> [--nopass]"
-  opts.on('--init [directory]', 'Init a CA directory (defaults to current)') do |v|
-    options[:init] = v || '.'
-  end
-  opts.on('--ca', 'Generate a CA (ca.crt)') do |v|
-    check_crt('ca')
-    options[:generate_ca] = v
-  end
-  opts.on('--dh', 'Generate a DH keyfile (dh.pem)') do |v|
-    # it's safe to overwrite this file
-    options[:generate_dh] = v
-  end
-  opts.on('--static', 'Generate OpenVPN static key (ta.key)') do |v|
-    options[:generate_static] = v
-    check_crt('ta')
-  end
-  opts.on('--server [name]', "Generate a server key (defaults to 'server')") do |v|
-    options[:generate_server] = v || 'server'
-    check_crt(options[:generate_server])
-  end
-  opts.on('--client [name]', 'Generate a client key and sign it') do |v|
-    check_client(v)
-    options[:generate_client] = v
-  end
-  opts.on('--zip    [name]', 'Ditto plus pack it to ZIP with OpenVPN config') do |v|
-    check_client(v)
-    options[:generate_zip] = v
-  end
-  opts.on('--revoke [name]', "Revoke a certificate (using #{CRL_FILE}) and delete it") do |v|
-    abort 'Please specify what certificate to revoke' unless v
-    options[:revoke] = v
-  end
-  opts.on('--nopass', "Don't protect .key files with a password") do |v|
-    options[:no_password] = v
-  end
-end.parse!
+begin
+  OptionParser.new do |opts|
+    opts.banner = "Usage: #{File.basename $PROGRAM_NAME} <options> [--nopass]"
+    opts.on('--init [directory]', 'Init a CA directory (defaults to current)') do |v|
+      options[:init] = v || '.'
+    end
+    opts.on('--ca', 'Generate a CA (ca.crt)') do |v|
+      check_crt('ca')
+      options[:generate_ca] = v
+    end
+    opts.on('--dh', 'Generate a DH keyfile (dh.pem)') do |v|
+      # it's safe to overwrite this file
+      options[:generate_dh] = v
+    end
+    opts.on('--static', 'Generate OpenVPN static key (ta.key)') do |v|
+      options[:generate_static] = v
+      check_crt('ta')
+    end
+    opts.on('--server [name]', "Generate a server key (defaults to 'server')") do |v|
+      options[:generate_server] = v || 'server'
+      check_crt(options[:generate_server])
+    end
+    opts.on('--client [name]', 'Generate a client key and sign it') do |v|
+      check_client(v)
+      options[:generate_client] = v
+    end
+    opts.on('--zip    [name]', 'Ditto plus pack it to ZIP with OpenVPN config') do |v|
+      check_client(v)
+      options[:generate_zip] = v
+    end
+    opts.on('--revoke [name]', "Revoke a certificate (using #{CRL_FILE}) and delete it") do |v|
+      abort 'Please specify what certificate to revoke' unless v
+      options[:revoke] = v
+    end
+    opts.on('--nopass', "Don't protect .key files with a password") do |v|
+      options[:no_password] = v
+    end
+  end.parse!
+rescue OptionParser::ParseError => e
+  usage e.message
+end
 if ARGV.length.positive?
-  abort "Error: invalid args: #{ARGV.join ' '}\nSee `#{File.basename $PROGRAM_NAME} -h` for help"
+  usage "invalid args: #{ARGV.join ' '}"
 end
 unless options[:init] || options[:generate_ca] || options[:generate_dh] || options[:generate_static] \
   || options[:generate_server] || options[:generate_client] || options[:generate_zip] || options[:revoke]
-  abort "See `#{File.basename $PROGRAM_NAME} -h` for usage"
+  usage 'no action provided'
 end
 if options[:generate_client] && options[:generate_zip]
   # I assume that user likely wants one of them and is confused with usage
-  abort 'There can be only one: --client or --zip'
+  abort 'ERROR: there can be only one: --client or --zip'
 end
 
 if options[:init]

@@ -2,13 +2,17 @@
 
 def check_crt(filename)
   %w[key crt].each {|ext|
-    abort "#{filename}.#{ext} already exists, exiting" if File.exist? "#{filename}.#{ext}"
+    abort "#{filename}.#{ext} already exists, aborting" if File.exist? "#{filename}.#{ext}"
   }
 end
 
 def check_client(name)
-  abort 'Error: client should have an alphanumeric name' unless name
+  abort 'ERROR: client should have an alphanumeric name' unless name
   check_crt(name)
+end
+
+def usage(error)
+  abort "ERROR: #{error}\nSee `#{File.basename $PROGRAM_NAME} -h` for usage"
 end
 
 def exe(cmd)
@@ -124,7 +128,7 @@ def revoke(certname)
   begin
     cert = OpenSSL::X509::Certificate.new(File.read("#{certname}.crt"))
   rescue Errno::ENOENT
-    abort "#{certname}.crt doesn't exist"
+    abort "#{certname}.crt doesn't exist, aborting"
   end
   revoke = OpenSSL::X509::Revoked.new.tap {|rev|
     rev.serial = cert.serial
