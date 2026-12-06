@@ -79,13 +79,13 @@ if options[:init]
     FileUtils.copy_file(File.expand_path("defaults/#{APP_CONF}", "#{__dir__}/.."), "./#{APP_CONF}")
     warn "Created file: #{APP_CONF}"
   end
-elsif !File.exist? APP_CONF
+else
   begin
     rc = YAML.load_file(File.expand_path("~/.#{APP_CONF}"))
   rescue Errno::ENOENT
     # no configuration file in home directory is not an error
   end
-  Dir.chdir File.expand_path(rc['cd']) if rc && rc['cd']
+  Dir.chdir File.expand_path(rc['cd']) if !File.exist?(APP_CONF) && rc['cd']
 end
 
 lock_file = File.join(Dir.tmpdir, "ovpn-key-#{Digest::SHA256.hexdigest(Dir.pwd)}.lock")
@@ -121,8 +121,16 @@ begin
 rescue Errno::ENOENT
   abort "Run `#{File.basename $PROGRAM_NAME} --init` before generating certificates"
 end
-ZIP_DIR  = settings['zip_dir']  || '~'
-OPENVPN  = settings['openvpn']  || 'openvpn'
+ZIP_DIR  = settings['zip_dir'] || if rc && rc['zip_dir']
+                                    rc['zip_dir']
+                                  else
+                                    '~'
+                                  end
+OPENVPN  = settings['openvpn'] || if rc && rc['openvpn']
+                                    rc['openvpn']
+                                  else
+                                    'openvpn'
+                                  end
 CN_CA    = settings['ca_name']  || 'Certification Authority'
 ENCRYPT  = settings['encrypt']  || 'AES256'
 KEY_SIZE = settings['key_size'] || 3072

@@ -39,7 +39,7 @@ Generating a certificate with existing name will fail, no harm will be done.
 
 1. `ovpn-key --init` to initialize current directory  
   or `ovpn-key --init some/dir` to create the working directory
-2. edit the `ovpn-key.yml` (see [docs](#ca-variants-supported))
+2. edit the `ovpn-key.yml` (see [docs](#configuration))
 3. create the CA (once)  
   `ovpn-key --ca`
 4. generate and sign a server certificate (once per server)  
@@ -105,16 +105,24 @@ It will contain:
 
 It's just a single simple YAML file named [`ovpn-key.yml`](defaults/ovpn-key.yml).
 
-ovpn-key also processes `~/.ovpn-key.yml` file, it has only one possible setting:
+ovpn-key also processes `~/.ovpn-key.yml` file with three possible settings:
 ```yaml
 cd: ~/some/path
+zip_dir: ~
+openvpn: openvpn
 ```
 
-This setting is used as a default directory if:
+The `cd` setting is used as a default working directory if:
 1. current directory does not have `ovpn-key.yml`
 2. `--init` is not specified
 
 If you specify the default directory, you don't need to travel to it every time you want to launch `ovpn-key`, i.e. you can sign and revoke certs without traveling to the directory with certs.
+
+The `zip_dir` is the directory for `--zip` files, can be overridden in work directory `ovpn-key.yml`.
+Default is `~`, i.e. user's home directory.
+
+`openvpn` is path to OpenVPN binary for generating `--static` keys, it can be overridden in work directory `ovpn-key.yml`.
+If you have `openvpn` in `$PATH`, no need to specify this.
 
 ### CA variants supported
 
