@@ -213,7 +213,7 @@ if options[:generate_ca]
     sign_key('ca', CN_CA, ca_pass)
     gen_crl(ca_pass)
   rescue Interrupt, SystemExit
-    cleanup 'ca' # delete the CA it it's not complete
+    cleanup 'ca' # delete the CA if it's not complete
     abort_on_interrupted
   end
 end
