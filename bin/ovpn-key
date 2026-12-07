@@ -20,6 +20,7 @@ options = {}
 begin
   OptionParser.new do |opts|
     opts.banner = "Usage: #{File.basename $PROGRAM_NAME} <options> [--nopass]"
+    opts.version = VERSION
     opts.on('--init [directory]', 'Init a CA directory (defaults to current)') do |v|
       options[:init] = v || '.'
     end
