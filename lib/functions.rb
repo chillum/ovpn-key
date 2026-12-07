@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
+def check_name(arg, name)
+  abort "ERROR: provide a name for the certificate, e.g: --#{arg} alice" unless name
+end
+
 def check_crt(filename)
   %w[key crt].each {|ext|
     abort "#{filename}.#{ext} already exists, aborting" if File.exist? "#{filename}.#{ext}"
   }
-end
-
-def check_client(name)
-  abort 'ERROR: client should have an alphanumeric name' unless name
-  check_crt(name)
 end
 
 def check_ca

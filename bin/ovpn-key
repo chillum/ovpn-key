@@ -37,11 +37,11 @@ begin
       options[:generate_server] = v || 'server'
     end
     opts.on('--client [name]', 'Generate a client key and sign it') do |v|
-      check_client(v)
+      check_name('client', v)
       options[:generate_client] = v
     end
     opts.on('--zip    [name]', 'Ditto plus pack it to ZIP with OpenVPN config') do |v|
-      check_client(v)
+      check_name('zip', v)
       options[:generate_zip] = v
     end
     opts.on('--revoke [name]', "Revoke a certificate (using #{CRL_FILE}) and delete it") do |v|
