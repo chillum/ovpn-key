@@ -177,3 +177,14 @@ as they're currently under NIST baseline.
 2. `ed25519` and `secp256r1` can be used as a `key_type`, but also not recommended (don't satisfy CNSA 1.0 baseline).
 
 3. `SHA256` and `AES128` are under CNSA 1.0 baseline, so also not advised.
+
+Upon encoutering a non-recommended configuration, `ovpn-key` 1.2 and above will issue a warning.
+
+### DN attributes
+
+`ca_name` is your new CA's CN.
+
+`x509` section is optional and free-form in the configuration file.
+You can remove it for only required fields left in certificates.
+It's a free-form hash of DN attributes, the value's type is carried from YAML.
+Most users should be fine customizing a provided template for their needs.
