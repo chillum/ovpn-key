@@ -21,6 +21,16 @@ def usage(error)
   abort "ERROR: #{error}\nSee `#{File.basename $PROGRAM_NAME} -h` for usage"
 end
 
+def validate_setting(config, settings, key, type)
+  return unless settings[key]
+  return if settings[key].is_a? type
+
+  type = type.to_s.downcase
+  article = type.match?(/\A[aeiou]/) ? 'an' : 'a'
+
+  abort "ERROR parsing #{config}: `#{key}` should be #{article} #{type}"
+end
+
 def exe(cmd)
   system(cmd) || abort("error executing: #{cmd}")
 end

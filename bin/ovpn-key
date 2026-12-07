@@ -10,8 +10,9 @@ require 'zip'
 require_relative '../lib/version'
 require_relative '../lib/functions'
 
-APP_CONF = 'ovpn-key.yml'
-CRL_FILE = 'crl.pem'
+APP_CONF  = 'ovpn-key.yml'
+RC_FILE   = '~/.ovpn-key.yml'
+CRL_FILE    = 'crl.pem'
 SERIAL_FILE = 'serial'
 
 options = {}
@@ -81,9 +82,11 @@ if options[:init]
   end
 else
   begin
-    rc = YAML.load_file(File.expand_path("~/.#{APP_CONF}"))
-    rc ||= {}
-    abort "ERROR: invalid ~/.#{APP_CONF}" unless rc.is_a? Hash
+    rc = YAML.load_file(File.expand_path(RC_FILE)) || {}
+    abort "ERROR: invalid #{RC_FILE}" unless rc.is_a? Hash
+    validate_setting(RC_FILE, rc, 'cd', String)
+    validate_setting(RC_FILE, rc, 'zip_dir', String)
+    validate_setting(RC_FILE, rc, 'openvpn', String)
   rescue Errno::ENOENT
     # no configuration file in home directory is not an error
   rescue Errno::EACCES, Psych::SyntaxError => e
@@ -121,9 +124,20 @@ at_exit {lock&.close}
 end
 
 begin
-  settings = YAML.load_file(APP_CONF)
-  settings ||= {}
+  settings = YAML.load_file(APP_CONF) || {}
   abort "ERROR: invalid #{APP_CONF}" unless settings.is_a? Hash
+  validate_setting(APP_CONF, settings, 'zip_dir', String)
+  validate_setting(APP_CONF, settings, 'openvpn', String)
+  validate_setting(APP_CONF, settings, 'encrypt', String)
+  validate_setting(APP_CONF, settings, 'digest', String)
+  validate_setting(APP_CONF, settings, 'key_type', String)
+  validate_setting(APP_CONF, settings, 'key_size', Integer)
+  validate_setting(APP_CONF, settings, 'expire', Hash)
+  validate_setting(APP_CONF, settings, 'ca_name', String)
+  validate_setting(APP_CONF, settings, 'x509', Hash)
+  settings['expire']&.each {|k, v|
+    validate_setting(APP_CONF, "expire.#{k}", v, Integer)
+  }
 rescue Errno::ENOENT
   abort "Run `#{File.basename $PROGRAM_NAME} --init` before generating certificates"
 rescue Errno::EACCES, Psych::SyntaxError => e
