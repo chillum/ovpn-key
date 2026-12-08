@@ -66,13 +66,10 @@ def ask_password(name)
 end
 
 def unencrypt_ca_key(pass = '')
-  begin
-    OpenSSL::PKey.read File.read('ca.key'), pass
-  rescue OpenSSL::PKey::PKeyError
-    # this means pass is wrong, so ask for it
-    OpenSSL::PKey.read File.read('ca.key'), ask_password('ca')
-  end
+  OpenSSL::PKey.read File.read('ca.key'), pass
 rescue OpenSSL::PKey::PKeyError
+  # pass is wrong, ask for it
+  pass = ask_password('ca')
   retry
 end
 
