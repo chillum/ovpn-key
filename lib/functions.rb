@@ -65,18 +65,28 @@ def ask_password(name)
   password
 end
 
-def unencrypt_ca_key(pass = '')
-  OpenSSL::PKey.read File.read('ca.key'), pass
+def unencrypt_ca_key(pass)
+  key = OpenSSL::PKey.read File.read('ca.key'), pass
+  { key: key, pass: pass }
 rescue OpenSSL::PKey::PKeyError
   # pass is wrong, ask for it
   pass = ask_password('ca')
   retry
 end
 
+def get_ca_key(pass = '')
+  unencrypt_ca_key(pass)[:key]
+end
+
+def get_ca_pass(pass = '')
+  unencrypt_ca_key(pass)[:pass]
+end
+
 def gen_and_sign(type, certname, password)
+  ca_pass = get_ca_pass
   gen_key(certname, password)
-  sign_key(type, certname, password)
-  gen_crl
+  sign_key(type, certname, password, ca_pass)
+  gen_crl(ca_pass)
 rescue Interrupt, SystemExit
   cleanup certname # clean up the key if it wasn't signed due to user's interrupt
   abort_on_interrupted
@@ -95,13 +105,13 @@ def gen_key(certname, password)
 end
 
 # type is one of: 'ca', 'server', 'client'
-def sign_key(type, cn, password)
+def sign_key(type, cn, password, ca_pass = '')
   certname = type == 'ca' ? 'ca' : cn
   key = OpenSSL::PKey.read File.read("#{certname}.key"), password
   serial = new_serial
   cert = gen_cert(type, cn, key, serial)
 
-  ca_key = type == 'ca' ? key : unencrypt_ca_key
+  ca_key = type == 'ca' ? key : get_ca_key(ca_pass)
   cert.sign ca_key, digest
 
   File.write(SERIAL_FILE, serial)
@@ -160,7 +170,8 @@ end
 
 # rubocop:disable-next Metrics/AbcSize,Metrics/MethodLength
 def revoke(certname)
-  gen_crl
+  ca_pass = get_ca_pass
+  gen_crl(ca_pass)
   crl = OpenSSL::X509::CRL.new(File.read(CRL_FILE))
 
   begin
@@ -174,7 +185,7 @@ def revoke(certname)
   }
   crl.next_update = time_after_days(EXPIRE['crl'])
   crl.add_revoked(revoke)
-  update_crl(crl, '')
+  update_crl(crl, ca_pass)
   cleanup certname
 end
 
@@ -188,7 +199,7 @@ def cleanup(certname)
   }
 end
 
-def gen_crl(ca_pass = '')
+def gen_crl(ca_pass)
   return if File.exist? CRL_FILE
 
   crl = OpenSSL::X509::CRL.new
@@ -199,7 +210,7 @@ def gen_crl(ca_pass = '')
 end
 
 def update_crl(crl, ca_pass)
-  ca_key = unencrypt_ca_key(ca_pass)
+  ca_key = get_ca_key(ca_pass)
   crl.last_update = Time.now
   crl.next_update = time_after_days(EXPIRE['crl'])
   crl.sign(ca_key, digest)
