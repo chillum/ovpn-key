@@ -79,7 +79,7 @@ end
 def gen_and_sign(type, certname, password)
   gen_key(certname, password)
   sign_key(type, certname, password)
-  create_crl
+  gen_crl
 rescue Interrupt, SystemExit
   cleanup certname # clean up the key if it wasn't signed due to user's interrupt
   abort_on_interrupted
@@ -163,7 +163,7 @@ end
 
 # rubocop:disable-next Metrics/AbcSize,Metrics/MethodLength
 def revoke(certname)
-  create_crl
+  gen_crl
   crl = OpenSSL::X509::CRL.new(File.read(CRL_FILE))
 
   begin
@@ -191,24 +191,7 @@ def cleanup(certname)
   }
 end
 
-# rubocop:disable-next Metrics/MethodLength
-def create_crl
-  return if File.exist? CRL_FILE
-
-  ca_pass = ''
-  begin
-    begin
-      OpenSSL::PKey.read File.read('ca.key'), ca_pass
-    rescue OpenSSL::PKey::PKeyError
-      ca_pass = ask_password('ca')
-    end
-  rescue OpenSSL::PKey::PKeyError
-    retry
-  end
-  gen_crl(ca_pass)
-end
-
-def gen_crl(ca_pass)
+def gen_crl(ca_pass = '')
   return if File.exist? CRL_FILE
 
   crl = OpenSSL::X509::CRL.new
