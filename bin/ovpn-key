@@ -3,6 +3,7 @@
 
 require 'fileutils'
 require 'io/console'
+require 'open3'
 require 'openssl'
 require 'optparse'
 require 'yaml'

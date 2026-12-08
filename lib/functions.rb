@@ -31,7 +31,12 @@ def validate_setting(config, settings, key, type)
 end
 
 def exe(cmd)
-  system(cmd) || abort("error executing: #{cmd}")
+  out, status = Open3.capture2e(cmd)
+  return if status.success?
+
+  abort("ERROR: #{cmd} returned #{status.exitstatus}\n#{out}")
+rescue Errno::ENOENT
+  abort("ERROR: #{cmd.split.first} not found")
 end
 
 def passphrase(no_pass, cert_name)
